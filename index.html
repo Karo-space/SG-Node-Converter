@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SG Node Converter</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #0b1623; color: #e2e8f0; margin: 0; padding: 30px 16px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 650px; }
+    h1 { text-align: center; font-size: 26px; margin: 0 0 6px; color: #ffffff; }
+    p.sub { text-align: center; color: #94a3b8; font-size: 14px; margin: 0 0 20px; }
+    textarea {
+      width: 100%; min-height: 110px; background: #ffffff; color: #111827;
+      border: none; border-radius: 8px; padding: 12px; font-size: 14px;
+      font-family: monospace; resize: vertical; outline: none; margin-bottom: 16px;
+    }
+    .btn-row { display: flex; justify-content: center; gap: 12px; margin-bottom: 20px; }
+    button {
+      background: #10b981; color: #fff; border: none; border-radius: 6px;
+      padding: 10px 22px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s;
+    }
+    button:hover { background: #059669; }
+    .results { display: flex; flex-direction: column; gap: 10px; max-height: 450px; overflow-y: auto; padding-right: 4px; }
+    .card {
+      background: #132235; border: 1px solid #23354d; border-radius: 8px;
+      padding: 12px 14px; font-family: monospace; font-size: 13px; color: #cbd5e1;
+      word-break: break-all; line-height: 1.5; cursor: pointer; transition: 0.2s;
+    }
+    .card:hover { border-color: #10b981; background: #182b42; }
+    .card.copied { border-color: #34d399; color: #34d399; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>SG Node Converter</h1>
+    <p class="sub">Paste your SG-Vless link (sg.2026boc.online)</p>
+
+    <textarea id="vlessInput" placeholder="vless://..."></textarea>
+
+    <div class="btn-row">
+      <button onclick="convert()">Convert</button>
+      <button onclick="copyAll()">Copy All</button>
+    </div>
+
+    <div id="results" class="results"></div>
+  </div>
+
+  <script>
+    const DOMAIN = "sg.2026boc.online";
+    const bugHosts = [
+      "sg.2026boc.online",
+      "www.udemy.com",
+      "www.about.com",
+      "kyauksetu.edu.mm",
+      "www.vimeo.com",
+      "mpt.com.mm",
+      "104.21.32.1",
+      "engage.cloudflareclient.com"
+    ];
+
+    let generatedLinks = [];
+
+    function convert() {
+      const raw = document.getElementById("vlessInput").value.trim();
+      const resultsDiv = document.getElementById("results");
+      resultsDiv.innerHTML = "";
+      generatedLinks = [];
+
+      if (!raw.startsWith("vless://")) {
+        alert("Please paste a valid vless:// link.");
+        return;
+      }
+
+      try {
+        const url = new URL(raw);
+        const uuid = url.username;
+        const path = url.searchParams.get("path") || "/Vless";
+        const remark = url.hash ? decodeURIComponent(url.hash.slice(1)) : "SG-Vless";
+
+        bugHosts.forEach((bugHost) => {
+          const params = new URLSearchParams({
+            type: "ws",
+            encryption: "none",
+            path: path,
+            host: DOMAIN,
+            security: "tls",
+            sni: DOMAIN
+          });
+
+          const newLink = `vless://${uuid}@${bugHost}:443?${params.toString()}#${encodeURIComponent(remark)}`;
+          generatedLinks.push(newLink);
+
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerText = newLink;
+          card.title = "Click to copy";
+          card.onclick = () => {
+            navigator.clipboard.writeText(newLink);
+            card.classList.add("copied");
+            setTimeout(() => card.classList.remove("copied"), 800);
+          };
+          resultsDiv.appendChild(card);
+        });
+      } catch (e) {
+        alert("Invalid VLESS link format!");
+      }
+    }
+
+    function copyAll() {
+      if (generatedLinks.length === 0) return;
+      navigator.clipboard.writeText(generatedLinks.join("\n")).then(() => {
+        alert("Copied all " + generatedLinks.length + " links!");
+      });
+    }
+  </script>
+</body>
+</html>
