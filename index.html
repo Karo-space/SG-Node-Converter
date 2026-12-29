@@ -133,7 +133,7 @@
 <body>
   <div class="wrap">
     <h1>SG-Node-Converter</h1>
-    <p class="sub">3x-ui Raw VLESS Key ကို Cloudflare Tunnel (Host/SNI, TLS, Chrome FP, HTTP/1.1 ALPN) + Clean IP + Bug Host များအဖြစ် အလိုအလျောက် ပြောင်းပေးပါသည်။</p>
+    <p class="sub">3x-ui Raw VLESS Key ကို Cloudflare Tunnel (Host/SNI, TLS, Chrome FP, HTTP/1.1 ALPN) + Clean IP (104.18.2.2) + Bug Host ၂၀ ခုအဖြစ် ပြောင်းပေးပါသည်။</p>
 
     <div class="panel">
       <div class="field">
@@ -162,13 +162,27 @@
     function getTargets(domain) {
       return [
         { category: "Direct (Main)", suffix: "", address: domain, port: 443 },
-        { category: "Clean IP", suffix: "CF162", address: "162.159.138.232", port: 443 },
-        { category: "Clean IP (Alt Port)", suffix: "CF162-8443", address: "162.159.138.232", port: 8443 },
         { category: "Clean IP", suffix: "CF104-18", address: "104.18.2.2", port: 443 },
-        { category: "Clean IP", suffix: "CF104-21", address: "104.21.32.1", port: 443 },
-        { category: "Cloudflare Host", suffix: "CF-Engage", address: "engage.cloudflareclient.com", port: 443 },
         { category: "Bug Host", suffix: "Udemy", address: "www.udemy.com", port: 443 },
-        { category: "Bug Host", suffix: "MPT", address: "mpt.com.mm", port: 443 }
+        { category: "Bug Host", suffix: "MPT", address: "mpt.com.mm", port: 443 },
+        { category: "Bug Host", suffix: "Canva", address: "www.canva.com", port: 443 },
+        { category: "Bug Host", suffix: "Shopify", address: "www.shopify.com", port: 443 },
+        { category: "Bug Host", suffix: "Discord", address: "discord.com", port: 443 },
+        { category: "Bug Host", suffix: "Medium", address: "medium.com", port: 443 },
+        { category: "Bug Host", suffix: "Notion", address: "www.notion.so", port: 443 },
+        { category: "Bug Host", suffix: "Zoom", address: "www.zoom.us", port: 443 },
+        { category: "Bug Host", suffix: "Zendesk", address: "www.zendesk.com", port: 443 },
+        { category: "Bug Host", suffix: "Fiverr", address: "www.fiverr.com", port: 443 },
+        { category: "Bug Host", suffix: "Upwork", address: "www.upwork.com", port: 443 },
+        { category: "Bug Host", suffix: "Glassdoor", address: "www.glassdoor.com", port: 443 },
+        { category: "Bug Host", suffix: "Patreon", address: "www.patreon.com", port: 443 },
+        { category: "Bug Host", suffix: "Pexels", address: "www.pexels.com", port: 443 },
+        { category: "Bug Host", suffix: "GitLab", address: "gitlab.com", port: 443 },
+        { category: "Bug Host", suffix: "DigitalOcean", address: "www.digitalocean.com", port: 443 },
+        { category: "Bug Host", suffix: "W3Schools", address: "www.w3schools.com", port: 443 },
+        { category: "Bug Host", suffix: "Namecheap", address: "www.namecheap.com", port: 443 },
+        { category: "Bug Host", suffix: "Crunchyroll", address: "www.crunchyroll.com", port: 443 },
+        { category: "Bug Host", suffix: "Indeed", address: "www.indeed.com", port: 443 }
       ];
     }
 
