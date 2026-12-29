@@ -1,118 +1,345 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="my">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SG Node Converter</title>
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #0b1623; color: #e2e8f0; margin: 0; padding: 30px 16px; display: flex; justify-content: center; }
-    .container { width: 100%; max-width: 650px; }
-    h1 { text-align: center; font-size: 26px; margin: 0 0 6px; color: #ffffff; }
-    p.sub { text-align: center; color: #94a3b8; font-size: 14px; margin: 0 0 20px; }
-    textarea {
-      width: 100%; min-height: 110px; background: #ffffff; color: #111827;
-      border: none; border-radius: 8px; padding: 12px; font-size: 14px;
-      font-family: monospace; resize: vertical; outline: none; margin-bottom: 16px;
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --ok: #22c55e;
+      --err: #f87171;
     }
-    .btn-row { display: flex; justify-content: center; gap: 12px; margin-bottom: 20px; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 14px 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; }
+    h1 { font-size: 1.35rem; margin: 0 0 6px; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin: 0 0 18px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input[type="text"], textarea {
+      width: 100%;
+      background: #0b1220;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    .field { margin-bottom: 12px; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
     button {
-      background: #10b981; color: #fff; border: none; border-radius: 6px;
-      padding: 10px 22px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #0b1220;
+      background: var(--accent);
     }
-    button:hover { background: #059669; }
-    .results { display: flex; flex-direction: column; gap: 10px; max-height: 450px; overflow-y: auto; padding-right: 4px; }
-    .card {
-      background: #132235; border: 1px solid #23354d; border-radius: 8px;
-      padding: 12px 14px; font-family: monospace; font-size: 13px; color: #cbd5e1;
-      word-break: break-all; line-height: 1.5; cursor: pointer; transition: 0.2s;
+    button:hover { background: #7dd3fc; }
+    button.secondary {
+      background: #334155;
+      color: var(--text);
     }
-    .card:hover { border-color: #10b981; background: #182b42; }
-    .card.copied { border-color: #34d399; color: #34d399; }
+    button.secondary:hover { background: #475569; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .status {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      min-height: 20px;
+    }
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--err); }
+    .node {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .node-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .node-title { font-size: 0.92rem; font-weight: 600; }
+    .badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      background: #0b1220;
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+    .node-meta { color: var(--muted); font-size: 0.8rem; margin-bottom: 6px; }
+    .node pre {
+      margin: 0;
+      padding: 8px 10px;
+      background: #0b1220;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .copy-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      background: var(--accent-dark);
+      color: #fff;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>SG Node Converter</h1>
-    <p class="sub">Paste your SG-Vless link (sg.2026boc.online)</p>
+  <div class="wrap">
+    <h1>SG-Node-Converter</h1>
+    <p class="sub">3x-ui Raw VLESS Key ကို Cloudflare Tunnel (Host/SNI, TLS, Chrome FP, HTTP/1.1 ALPN) + Clean IP + Bug Host များအဖြစ် အလိုအလျောက် ပြောင်းပေးပါသည်။</p>
 
-    <textarea id="vlessInput" placeholder="vless://..."></textarea>
-
-    <div class="btn-row">
-      <button onclick="convert()">Convert</button>
-      <button onclick="copyAll()">Copy All</button>
+    <div class="panel">
+      <div class="field">
+        <label for="domain">Tunnel Domain (Host &amp; SNI)</label>
+        <input id="domain" type="text" value="webs.karover31.com" />
+      </div>
+      <div class="field">
+        <label for="rawKey">3x-ui Raw VLESS Key</label>
+        <textarea id="rawKey" placeholder="vless://uuid@45.77.39.44:39432?encryption=none&host=&path=%2FVless&security=none&type=ws#SG-Vless-Name"></textarea>
+      </div>
+      <div class="actions">
+        <button id="convertBtn" type="button">Convert Keys</button>
+        <button id="copyAllBtn" type="button" class="secondary" disabled>Copy All</button>
+        <button id="copyB64Btn" type="button" class="secondary" disabled>Copy Base64</button>
+        <button id="clearBtn" type="button" class="secondary">Clear</button>
+      </div>
+      <div id="status" class="status"></div>
     </div>
 
-    <div id="results" class="results"></div>
+    <div id="results"></div>
   </div>
 
   <script>
-    const DOMAIN = "sg.2026boc.online";
-    const bugHosts = [
-      "sg.2026boc.online",
-      "www.udemy.com",
-      "www.about.com",
-      "kyauksetu.edu.mm",
-      "www.vimeo.com",
-      "mpt.com.mm",
-      "104.21.32.1",
-      "engage.cloudflareclient.com"
-    ];
+    const DEFAULT_DOMAIN = "webs.karover31.com";
 
-    let generatedLinks = [];
+    function getTargets(domain) {
+      return [
+        { category: "Direct (Main)", suffix: "", address: domain, port: 443 },
+        { category: "Clean IP", suffix: "CF162", address: "162.159.138.232", port: 443 },
+        { category: "Clean IP (Alt Port)", suffix: "CF162-8443", address: "162.159.138.232", port: 8443 },
+        { category: "Clean IP", suffix: "CF104-18", address: "104.18.2.2", port: 443 },
+        { category: "Clean IP", suffix: "CF104-21", address: "104.21.32.1", port: 443 },
+        { category: "Cloudflare Host", suffix: "CF-Engage", address: "engage.cloudflareclient.com", port: 443 },
+        { category: "Bug Host", suffix: "Udemy", address: "www.udemy.com", port: 443 },
+        { category: "Bug Host", suffix: "MPT", address: "mpt.com.mm", port: 443 }
+      ];
+    }
 
-    function convert() {
-      const raw = document.getElementById("vlessInput").value.trim();
-      const resultsDiv = document.getElementById("results");
-      resultsDiv.innerHTML = "";
-      generatedLinks = [];
+    function safeDecode(value) {
+      try { return decodeURIComponent(value); } catch { return value; }
+    }
 
-      if (!raw.startsWith("vless://")) {
-        alert("Please paste a valid vless:// link.");
+    function parseVless(raw) {
+      const input = raw.trim();
+      if (!input.toLowerCase().startsWith("vless://")) {
+        throw new Error("vless:// နဲ့ စတဲ့ Key ကို ထည့်ပေးပါ။");
+      }
+      const withoutScheme = input.slice(8);
+      const hashIdx = withoutScheme.indexOf("#");
+      const rawRemark = hashIdx >= 0 ? safeDecode(withoutScheme.slice(hashIdx + 1)) : "SG-Vless";
+      const mainPart = hashIdx >= 0 ? withoutScheme.slice(0, hashIdx) : withoutScheme;
+
+      const qIdx = mainPart.indexOf("?");
+      const authority = qIdx >= 0 ? mainPart.slice(0, qIdx) : mainPart;
+      const queryStr = qIdx >= 0 ? mainPart.slice(qIdx + 1) : "";
+
+      const atIdx = authority.lastIndexOf("@");
+      if (atIdx < 0) {
+        throw new Error("Key ပုံစံ မမှန်ပါ (UUID @ Address မတွေ့ပါ)။");
+      }
+      const uuid = authority.slice(0, atIdx).trim();
+      if (!uuid) {
+        throw new Error("UUID ရှာမတွေ့ပါ။");
+      }
+
+      const params = new URLSearchParams(queryStr);
+      const rawPath = params.get("path") || "/Vless";
+      return {
+        uuid,
+        remark: rawRemark.trim() || "SG-Vless",
+        path: rawPath.startsWith("/") ? rawPath : "/" + rawPath,
+        type: params.get("type") || "ws",
+        encryption: params.get("encryption") || "none"
+      };
+    }
+
+    function encodeBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = "";
+      for (const b of bytes) binary += String.fromCharCode(b);
+      return btoa(binary);
+    }
+
+    function copyText(text, btn, doneLabel) {
+      const old = btn.textContent;
+      const markDone = () => {
+        btn.textContent = doneLabel || "Copied";
+        setTimeout(() => { btn.textContent = old; }, 1200);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(markDone).catch(() => fallbackCopy(text, markDone));
+      } else {
+        fallbackCopy(text, markDone);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    const domainEl = document.getElementById("domain");
+    const rawKeyEl = document.getElementById("rawKey");
+    const resultsEl = document.getElementById("results");
+    const statusEl = document.getElementById("status");
+    const copyAllBtn = document.getElementById("copyAllBtn");
+    const copyB64Btn = document.getElementById("copyB64Btn");
+
+    let generatedLines = [];
+
+    function render() {
+      resultsEl.innerHTML = "";
+      generatedLines = [];
+      copyAllBtn.disabled = true;
+      copyB64Btn.disabled = true;
+
+      const domain = (domainEl.value.trim() || DEFAULT_DOMAIN).replace(/^https?:\/\//i, "").replace(/\/.*$/, "");
+      domainEl.value = domain;
+
+      let parsed;
+      try {
+        parsed = parseVless(rawKeyEl.value);
+      } catch (err) {
+        statusEl.className = "status err";
+        statusEl.textContent = err.message;
         return;
       }
 
-      try {
-        const url = new URL(raw);
-        const uuid = url.username;
-        const path = url.searchParams.get("path") || "/Vless";
-        const remark = url.hash ? decodeURIComponent(url.hash.slice(1)) : "SG-Vless";
+      const qs = [
+        `encryption=${encodeURIComponent(parsed.encryption)}`,
+        "security=tls",
+        `sni=${encodeURIComponent(domain)}`,
+        "fp=chrome",
+        `alpn=${encodeURIComponent("http/1.1")}`,
+        `type=${encodeURIComponent(parsed.type)}`,
+        `host=${encodeURIComponent(domain)}`,
+        `path=${encodeURIComponent(parsed.path)}`
+      ].join("&");
 
-        bugHosts.forEach((bugHost) => {
-          const params = new URLSearchParams({
-            type: "ws",
-            encryption: "none",
-            path: path,
-            host: DOMAIN,
-            security: "tls",
-            sni: DOMAIN
-          });
+      const targets = getTargets(domain);
+      targets.forEach((node) => {
+        const name = node.suffix ? `${parsed.remark}-${node.suffix}` : parsed.remark;
+        const link = `vless://${parsed.uuid}@${node.address}:${node.port}?${qs}#${encodeURIComponent(name)}`;
+        generatedLines.push(link);
 
-          const newLink = `vless://${uuid}@${bugHost}:443?${params.toString()}#${encodeURIComponent(remark)}`;
-          generatedLinks.push(newLink);
+        const card = document.createElement("div");
+        card.className = "node";
 
-          const card = document.createElement("div");
-          card.className = "card";
-          card.innerText = newLink;
-          card.title = "Click to copy";
-          card.onclick = () => {
-            navigator.clipboard.writeText(newLink);
-            card.classList.add("copied");
-            setTimeout(() => card.classList.remove("copied"), 800);
-          };
-          resultsDiv.appendChild(card);
-        });
-      } catch (e) {
-        alert("Invalid VLESS link format!");
-      }
-    }
+        const head = document.createElement("div");
+        head.className = "node-head";
 
-    function copyAll() {
-      if (generatedLinks.length === 0) return;
-      navigator.clipboard.writeText(generatedLinks.join("\n")).then(() => {
-        alert("Copied all " + generatedLinks.length + " links!");
+        const titleWrap = document.createElement("div");
+        titleWrap.className = "node-title";
+        titleWrap.textContent = name;
+
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = node.category;
+        titleWrap.appendChild(badge);
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "copy-sm";
+        copyBtn.textContent = "Copy";
+        copyBtn.addEventListener("click", () => copyText(link, copyBtn, "Copied"));
+
+        head.appendChild(titleWrap);
+        head.appendChild(copyBtn);
+
+        const meta = document.createElement("div");
+        meta.className = "node-meta";
+        meta.textContent = `${node.address}:${node.port} | SNI/Host: ${domain} | Path: ${parsed.path}`;
+
+        const pre = document.createElement("pre");
+        pre.textContent = link;
+
+        card.appendChild(head);
+        card.appendChild(meta);
+        card.appendChild(pre);
+        resultsEl.appendChild(card);
       });
+
+      copyAllBtn.disabled = false;
+      copyB64Btn.disabled = false;
+      statusEl.className = "status ok";
+      statusEl.textContent = `Key ${generatedLines.length} ခု ထုတ်ပေးပြီးပါပြီ (Host/SNI: ${domain}, FP: chrome, ALPN: http/1.1)။`;
     }
+
+    document.getElementById("convertBtn").addEventListener("click", render);
+    copyAllBtn.addEventListener("click", () => copyText(generatedLines.join("\n"), copyAllBtn, "Copied"));
+    copyB64Btn.addEventListener("click", () => copyText(encodeBase64Utf8(generatedLines.join("\n")), copyB64Btn, "Copied"));
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      rawKeyEl.value = "";
+      resultsEl.innerHTML = "";
+      generatedLines = [];
+      copyAllBtn.disabled = true;
+      copyB64Btn.disabled = true;
+      statusEl.textContent = "";
+    });
   </script>
 </body>
 </html>
